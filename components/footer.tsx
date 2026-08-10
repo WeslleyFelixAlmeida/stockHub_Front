@@ -3,14 +3,13 @@ import { usePathname } from "next/navigation";
 
 const Footer = () => {
   const pathname = usePathname();
-  const hideFooter = ["/login", "/register"].includes(pathname);
+  // const hideFooter = ["/teste"].includes(pathname);
   const hideLinks = ["/price"].includes(pathname);
 
   return (
     <footer
-      className={`w-full  bg-white justify-between items-center text-blue-500 flex-col text-base md:text-lg py-6 md:py-0
+      className={`w-full bg-white justify-between items-center text-blue-500 flex-col text-base md:text-lg py-6 md:py-0
         ${!hideLinks ? "min-h-40" : "min-h-10"}
-        ${!hideFooter ? "flex" : "hidden"}
         `}
     >
       {!hideLinks && (

@@ -12,7 +12,7 @@ const Header = () => {
   const router = useRouter();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const hideLinks = ["/price"].includes(pathname);
+  const hideLinks = ["/price", "/login"].includes(pathname);
 
   return (
     <header
@@ -42,22 +42,28 @@ const Header = () => {
             >
               Preços
             </li>
-            <li className="cursor-pointer hover:underline">Entrar</li>
+            <li
+              className="cursor-pointer hover:underline"
+              onClick={() => router.push("/login")}
+            >
+              Entrar
+            </li>
           </ul>
         </nav>
       )}
 
       {/* Botão hamburger para mobile/tablet */}
-      <button
-        type="button"
-        className="md:hidden text-blue-900 text-3xl cursor-pointer p-2"
-        onClick={() => setIsMenuOpen((prev) => !prev)}
-        aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-        aria-expanded={isMenuOpen}
-      >
-        {isMenuOpen ? <IoClose /> : <GiHamburgerMenu />}
-      </button>
-
+      {!hideLinks && (
+        <button
+          type="button"
+          className="md:hidden text-blue-900 text-3xl cursor-pointer p-2"
+          onClick={() => setIsMenuOpen((prev) => !prev)}
+          aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? <IoClose /> : <GiHamburgerMenu />}
+        </button>
+      )}
       {/* Menu mobile/tablet */}
       {isMenuOpen && (
         <nav className="md:hidden absolute top-full left-0 w-full bg-white shadow-lg border-t border-blue-100 z-50">
@@ -82,7 +88,10 @@ const Header = () => {
             </li>
             <li
               className="cursor-pointer hover:underline"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={() => {
+                setIsMenuOpen(false);
+                router.push("/login");
+              }}
             >
               Entrar
             </li>
