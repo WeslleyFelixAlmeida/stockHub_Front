@@ -2,7 +2,7 @@
 import { FaEdit } from "react-icons/fa";
 
 import { useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 
 type ListItemProps = {
   sku: string;
