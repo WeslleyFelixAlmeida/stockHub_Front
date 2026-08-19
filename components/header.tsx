@@ -1,18 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { IoClose } from "react-icons/io5";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
+import { NEXT_API_URL } from "@/utils/apiURL";
+import { privateRoutes } from "@/utils/routes";
 
 const Header = () => {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const hideLinks = ["/price", "/login"].includes(pathname);
+  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isLogged, setIsLogged] = useState<boolean>(false);
+  const hideLinks =
+    ["/price", "/login", "/register"].includes(pathname) ||
+    privateRoutes.includes(pathname);
+    
+  const checkAuth = async () => {
+    const request = await fetch(`${NEXT_API_URL}/user`, {
+      method: "GET",
+      credentials: "include",
+    });
+
+    if (!request.ok) {
+      return null;
+    }
+
+    setIsLogged(true);
+  };
+
+  // useEffect(() => {
+  //   if(1){
+
+  //   }
+  // }, []);
 
   return (
     <header

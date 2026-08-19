@@ -6,7 +6,6 @@ import Footer from "../../../../components/footer";
 const Price = () => {
   return (
     <div className="h-auto w-full bg-white">
-      <Header />
       <div className="h-auto md:h-180 bg-white w-full flex text-blue-900 flex-col p-5 md:p-10 gap-y-8">
         <Link
           href={"/"}
@@ -135,8 +134,6 @@ const Price = () => {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   );
 };

@@ -1,16 +1,17 @@
 "use client";
+import { privateRoutes } from "@/utils/routes";
 import { usePathname } from "next/navigation";
 
 const Footer = () => {
   const pathname = usePathname();
-  // const hideFooter = ["/teste"].includes(pathname);
-  const hideLinks = ["/price"].includes(pathname);
+  const hideLinks =
+    ["/price", "/login", "/register"].includes(pathname) ||
+    privateRoutes.includes(pathname);
 
   return (
     <footer
-      className={`w-full bg-white justify-between items-center text-blue-500 flex-col text-base md:text-lg py-6 md:py-0
-        ${!hideLinks ? "min-h-40" : "min-h-10"}
-        `}
+      className={`w-full bg-white flex justify-between items-center text-blue-500 flex-col text-base md:text-lg py-6 md:py-0
+        ${!hideLinks ? "min-h-40" : "min-h-10"}`}
     >
       {!hideLinks && (
         <ul className="columns-2 w-full my-auto px-6 md:pl-90 md:px-0 box-border font-medium space-y-2.5">

@@ -1,0 +1,52 @@
+[
+  {
+    "sku": "SKU-0001",
+    "name": "Notebook Lenovo IdeaPad 3",
+    "stock": 0
+  },
+  {
+    "sku": "SKU-0002",
+    "name": "Mouse sem fio Logitech",
+    "stock": 35
+  },
+  {
+    "sku": "SKU-0003",
+    "name": "Teclado Mecânico RGB",
+    "stock": 8
+  },
+  {
+    "sku": "SKU-0004",
+    "name": "Monitor LED 24 Polegadas",
+    "stock": 0
+  },
+  {
+    "sku": "SKU-0005",
+    "name": "Headset Gamer 7.1",
+    "stock": 18
+  },
+  {
+    "sku": "SKU-0006",
+    "name": "SSD NVMe 1TB",
+    "stock": 4
+  },
+  {
+    "sku": "SKU-0007",
+    "name": "Memória RAM 16GB DDR4",
+    "stock": 15
+  },
+  {
+    "sku": "SKU-0008",
+    "name": "Webcam Full HD",
+    "stock": 0
+  },
+  {
+    "sku": "SKU-0009",
+    "name": "Hub USB 3.0",
+    "stock": 3
+  },
+  {
+    "sku": "SKU-0010",
+    "name": "Cabo HDMI 2.1",
+    "stock": 42
+  }
+]
