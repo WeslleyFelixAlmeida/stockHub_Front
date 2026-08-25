@@ -1,35 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NEXT_API_URL } from "@/utils/apiURL";
 import Loading from "@/components/loading";
 import AddProductForm from "@/components/profile/homeComponents/addProductForm";
 import ListItem from "@/components/profile/homeComponents/listItem";
 import { ProductType } from "@/types/productType";
 
-import data from "@/components/data.json"; // Excluir depois, os dados virão do servidor
+import { useRouter } from "next/navigation";
 
 type ProductProps = Pick<ProductType, "name" | "sku" | "stock">;
 
 type API_DATA = {
   data: {
     hasNext: boolean;
-    next?: number;
-    itemData: ProductProps[] | null;
+    next?: string;
+    productsData: ProductProps[] | null;
   };
 };
 
 const ProductList = () => {
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<boolean>(false);
   const [serverError, setServerError] = useState<boolean>(false);
   const [serverSuccess, setServerSuccess] = useState<boolean>(false);
   const [invalidValueError, setInvalidValueError] = useState<boolean>(false);
-  const [products, setProducts] = useState<ProductProps[]>(data);
+  const [products, setProducts] = useState<ProductProps[]>([]);
   const [showAddItemBox, setShowAddItemBox] = useState<boolean>(false);
 
   const [hasNext, setHasNext] = useState<boolean>(false);
-  const [nextItemId, setNextItemId] = useState<number>(0);
+  const [nextItemSKU, setNextItemSKU] = useState<string>("");
+  const hasLoaded = useRef<boolean>(false);
 
   // const [showExitBox, setShowExitBox] = useState<boolean>(false);
   // const exit = async () => {
@@ -45,25 +47,25 @@ const ProductList = () => {
   //   router.push("/login");
   // };
 
-  const removeItem = async (data: { id: number }) => {
-    // const newArray = items.filter((item) => item.id !== data.id);
-    // try {
-    //   setIsLoading(true);
-    //   const deleteItem = await fetch(`${NEXT_API_URL}/item/delete/${data.id}`, {
-    //     method: "DELETE",
-    //     credentials: "include",
-    //   });
-    //   if (!deleteItem.ok) {
-    //     return setServerError(true);
-    //   }
-    //   setServerSuccess(true);
-    //   setItems(newArray);
-    // } catch (error) {
-    //   setServerError(true);
-    // } finally {
-    //   setIsLoading(false);
-    // }
-  };
+  // const removeItem = async (data: { id: number }) => {
+  //   // const newArray = items.filter((item) => item.id !== data.id);
+  //   // try {
+  //   //   setIsLoading(true);
+  //   //   const deleteItem = await fetch(`${NEXT_API_URL}/item/delete/${data.id}`, {
+  //   //     method: "DELETE",
+  //   //     credentials: "include",
+  //   //   });
+  //   //   if (!deleteItem.ok) {
+  //   //     return setServerError(true);
+  //   //   }
+  //   //   setServerSuccess(true);
+  //   //   setItems(newArray);
+  //   // } catch (error) {
+  //   //   setServerError(true);
+  //   // } finally {
+  //   //   setIsLoading(false);
+  //   // }
+  // };
 
   const addItem = async () => {
     // const itemSchema = z.object({
@@ -100,30 +102,30 @@ const ProductList = () => {
   };
 
   const loadItems = async () => {
-    // try {
-    //   setIsLoading(true);
-    //   const data = await fetch(`${NEXT_API_URL}/item?from=${nextItemId}`, {
-    //     method: "GET",
-    //     credentials: "include",
-    //   });
-    //   if (!data.ok) {
-    //     setError(true);
-    //   }
-    //   const itemData: API_DATA = await data.json();
-    //   console.log(itemData.data.hasNext);
-    //   if (itemData.data.hasNext) {
-    //     setHasNext(true);
-    //     setNextItemId(itemData.data.next!);
-    //   } else {
-    //     setHasNext(false);
-    //   }
-    //   const newData = [...items, ...itemData.data.itemData!];
-    //   setItems(newData);
-    // } catch (error) {
-    //   setError(true);
-    // } finally {
-    //   setIsLoading(false);
-    // }
+    try {
+      setIsLoading(true);
+      const data = await fetch(`${NEXT_API_URL}/product?from=${nextItemSKU}`, {
+        method: "GET",
+        credentials: "include",
+      });
+      if (!data.ok) {
+        setError(true);
+      }
+      const itemData: API_DATA = await data.json();
+      console.log(itemData);
+      if (itemData.data.hasNext) {
+        setHasNext(true);
+        setNextItemSKU(itemData.data.next!);
+      } else {
+        setHasNext(false);
+      }
+      const newData = [...products, ...itemData.data.productsData!];
+      setProducts(newData);
+    } catch (error) {
+      setError(true);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -142,7 +144,8 @@ const ProductList = () => {
     //       router.push("/login");
     //     }
     //     const userData = await request.json();
-    //     setUserData(userData.data);
+    //     console.log(userData);
+    //     // setProducts(userData.data);
     //   } catch (error) {
     //     router.push("/login");
     //   } finally {
@@ -150,11 +153,46 @@ const ProductList = () => {
     //   }
     // };
     // getUserData();
+
+    const firstLoad = async () => {
+      try {
+        setIsLoading(true);
+
+        const data = await fetch(`${NEXT_API_URL}/product`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (!data.ok) {
+          setError(true);
+          return;
+        }
+
+        const itemData: API_DATA = await data.json();
+ 
+        if (itemData.data.hasNext) {
+          setHasNext(true);
+          setNextItemSKU(itemData.data.next!);
+        } else {
+          setHasNext(false);
+        }
+
+        setProducts(itemData.data.productsData ?? []);
+
+        hasLoaded.current = true;
+      } catch (error) {
+        setError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    firstLoad();
   }, []);
 
-  // if (isLoading && !) {
-  //   return <Loading />;
-  // }
+  if (isLoading && !hasLoaded.current) {
+    return <Loading />;
+  }
 
   return (
     <section className="h-vdh bg-white bg-linear-to-t from-gray-100 via-gray-200 to-slate-200 min-h-200 w-full px-16 py-5 flex flex-col gap-y-2.5 relative">
@@ -189,7 +227,7 @@ const ProductList = () => {
           </button>
         )}
 
-        {isLoading && !serverError && (
+        {isLoading && !serverError && !hasLoaded && (
           <div className="w-2xs h-10 rounded-lg bg-blue-500 border border-blue-400 font-bold text-white flex items-center justify-center">
             <Loading />
           </div>

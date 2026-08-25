@@ -1,11 +1,18 @@
 "use client";
+import { ApiError } from "@/exceptions/apiError";
+import useApi from "@/hooks/useApi";
+import { User } from "@/types/userType";
+import { NEXT_API_URL } from "@/utils/apiURL";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 
 const registerSchema = z
   .object({
-    username: z.string().min(3, "Nome de usuário deve ter ao menos 3 caracteres"),
+    username: z
+      .string()
+      .min(3, "Nome de usuário deve ter ao menos 3 caracteres"),
     email: z.email(),
     password: z.string().min(6, "Senha deve ter ao menos 6 caracteres"),
     confirmPassword: z.string().min(1),
@@ -19,6 +26,7 @@ const registerSchema = z
   });
 
 const Register = () => {
+  const router = useRouter();
   const [username, setUsername] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
@@ -26,7 +34,8 @@ const Register = () => {
   const [error, setError] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState<boolean>(false);
   const [acceptTerms, setAcceptTerms] = useState<boolean>(false);
 
   const handleInputs = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,9 +77,25 @@ const Register = () => {
 
     setLoading(true);
     try {
-      // chamada de API aqui
-      console.log("ok");
-    } catch {
+      const userData = {
+        username: result.data.username,
+        email: result.data.email,
+        password: result.data.password,
+        confirmPassword: result.data.confirmPassword,
+      };
+
+      const user = await useApi<User>("/user/register", {
+        method: "POST",
+        body: JSON.stringify(userData),
+      });
+
+      router.push("/login");
+    } catch (error: any) {
+      if (error instanceof ApiError) {
+        if (error.status === 409) {
+          return setError("Erro, e-mail já cadastrado!");
+        }
+      }
       setError("Ocorreu um erro ao tentar realizar o cadastro");
     } finally {
       setLoading(false);
@@ -79,7 +104,10 @@ const Register = () => {
 
   return (
     <div className="w-full h-full min-h-120 flex flex-col items-center justify-center bg-white text-blue-950 relative py-10">
-      <Link href={"/"} className="underline absolute top-5 left-5">
+      <Link
+        href={"/"}
+        className="underline absolute top-5 left-5"
+      >
         Voltar
       </Link>
 
@@ -225,7 +253,10 @@ const Register = () => {
 
           <p className="text-sm font-normal text-blue-950/70 -mt-1">
             Já tem uma conta?{" "}
-            <Link href="/login" className="text-[#60A5FA] hover:underline">
+            <Link
+              href="/login"
+              className="text-[#60A5FA] hover:underline"
+            >
               Entrar
             </Link>
           </p>

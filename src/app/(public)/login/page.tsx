@@ -1,5 +1,9 @@
 "use client";
+import useApi from "@/hooks/useApi";
+import { User } from "@/types/userType";
+import { API_URL, NEXT_API_URL } from "@/utils/apiURL";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
 
@@ -9,6 +13,7 @@ const loginSchema = z.object({
 });
 
 const Login = () => {
+  const router = useRouter();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [error, setError] = useState<string>("");
@@ -38,8 +43,17 @@ const Login = () => {
 
     setLoading(true);
     try {
-      // chamada de API aqui
-      console.log("ok");
+      const userData = {
+        email: result.data.email,
+        password: result.data.password,
+      };
+
+      const user = await useApi<User>("/user/login", {
+        method: "POST",
+        body: JSON.stringify(userData),
+      });
+
+      router.push("/productList");
     } catch {
       setError("Ocorreu um erro ao tentar realizar login");
     } finally {

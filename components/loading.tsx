@@ -6,13 +6,13 @@ type LoadingProps = {
 };
 
 const Loading = (props: LoadingProps) => {
-  const height = props.height || "w-full";
-  const width = props.width || "h-dvh";
+  const height = props.height || "h-dvh";
+  const width = props.width || "w-full";
   const size = props.size || "text-9xl";
   return (
     <div
       className={`${height} ${width} ${size}
-        text-blue-700 bg-white flex items-center justify-center m-auto`}
+        text-blue-700 bg-transparent flex items-center justify-center m-auto`}
     >
       <VscLoading className="animate-spin" />
     </div>
